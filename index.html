@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>하늘은 왜 파랄까</title>
-<meta name="claude:search" content="하늘이 파랗고 노을이 붉은 이유를 레일리 산란으로 설명하는 한국어 과학 설명 페이지입니다. 태양 고도 슬라이더를 움직이면 하늘 색과 햇빛이 지나는 대기 두께가 함께 바뀝니다. 흰 바탕의 미니멀한 디자인에 파장별 산란 세기 막대, 구름과 화성 하늘 이야기가 이어집니다. 과학 해설, 인터랙티브 explainer.">
+<meta name="claude:search" content="하늘이 파랗고 노을이 붉은 이유를 레일리 산란으로 설명하는 한국어 과학 설명 페이지입니다. 태양 고도 슬라이더를 움직이면 하늘 색과 햇빛이 지나는 대기 두께가 함께 바뀌고, 같은 고도의 해와 보름달 하늘을 나란히 비교할 수 있습니다. 흰 바탕의 미니멀한 디자인에 파장별 산란 세기 막대, 해와 달 비교표, 구름과 화성 하늘 이야기가 이어집니다. 과학 해설, 인터랙티브 explainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -60,8 +60,24 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:"Noto 
 .card svg{width:100%;height:auto;display:block;margin-bottom:14px;border-radius:10px}
 .card h3{font-size:19px;margin:0 0 6px}
 .card p{font-size:15.5px;color:var(--mute)}
+.duoSl{max-width:520px;margin-top:8px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:14px 0 6px}
+.pane{margin:0}
+.mini{position:relative;height:clamp(200px,28vw,300px);border-radius:12px;overflow:hidden}
+.mini svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pane figcaption{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding-top:8px}
+.pane figcaption span{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.chk{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;margin:0;accent-color:var(--blue)}
+.cmpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px 56px;margin-top:28px;align-items:start}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top;font-size:15px}
+th{font-size:14px;color:var(--mute);font-weight:500}
+td:first-child{font-weight:500}
 footer{padding:28px 0 48px;border-top:1px solid var(--rule);font-size:13px;color:var(--mute)}
-@media(max-width:760px){header,.ctrl,.two{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){header,.ctrl,.two,.cmpgrid{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:16px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);flex:none;text-align:left}.stack td:first-child{display:block;text-align:left}.stack td:first-child::before{content:none}}
 @media(prefers-reduced-motion:reduce){#play{display:none}}
 </style>
 </head>
@@ -123,6 +139,42 @@ footer{padding:28px 0 48px;border-top:1px solid var(--rule);font-size:13px;color
 
 <section>
 <div class="wrap">
+  <h2>해와 달, 같은 높이에서 비교하기</h2>
+  <p>달빛은 달 표면에 반사된 햇빛입니다. 그래서 대기를 지날 때 햇빛과 똑같이 흩어지고, 같은 고도라면 남는 파란빛과 빨간빛의 비율도 같습니다. 다른 것은 밝기 하나뿐입니다.</p>
+  <div class="sl duoSl">
+    <label for="elev2">해와 달의 고도 <output id="elevOut2">45°</output></label>
+    <input type="range" id="elev2" min="0" max="90" step="0.5" value="45">
+  </div>
+  <div class="duo">
+    <figure class="pane"><div class="mini"><svg id="miniSun" role="img" aria-label="선택한 고도의 해와 낮 하늘"></svg></div><figcaption><b>해</b><span id="luxSun">약 8.2만 lux</span></figcaption></figure>
+    <figure class="pane"><div class="mini"><svg id="miniMoon" role="img" aria-label="같은 고도의 보름달과 밤하늘"></svg></div><figcaption><b>보름달</b><span id="luxMoon">약 0.2 lux</span></figcaption></figure>
+  </div>
+  <label class="chk"><input type="checkbox" id="longexp"> 달밤 하늘을 장노출 사진처럼 보기</label>
+  <p class="note">lux 값은 수평면에 닿는 직사광의 근사치입니다. 해와 달 모두 같은 대기 모형으로 계산했습니다.</p>
+  <div class="cmpgrid">
+    <div>
+      <p>달이 지평선 가까이 낮게 뜨면 주황빛이나 붉은빛을 띠는데, 노을과 같은 이유입니다. 긴 공기층을 지나는 동안 파란빛이 흩어져 빠집니다.</p>
+      <p>달밤의 하늘도 사실은 파랗습니다. 다만 빛이 약 40만 분의 1로 약해서, 눈이 색을 구분하는 원뿔세포 대신 어둠에 강한 막대세포로 봅니다. 막대세포는 색을 구분하지 못해 하늘이 검푸른 회색으로 느껴집니다. 카메라로 수십 초 동안 노출하면 낮처럼 파란 하늘이 찍힙니다.</p>
+    </div>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>항목</th><th>해</th><th>달</th></tr></thead>
+        <tbody>
+          <tr><td>빛의 정체</td><td data-l="해">스스로 내는 빛</td><td data-l="달">반사된 햇빛</td></tr>
+          <tr><td>머리 위에서의 밝기</td><td data-l="해">약 10만 lux</td><td data-l="달">보름달 약 0.3 lux</td></tr>
+          <tr><td>높이 떴을 때 색</td><td data-l="해">흰색에 가까움</td><td data-l="달">흰색·연한 회색</td></tr>
+          <tr><td>지평선 근처 색</td><td data-l="해">주황·빨강</td><td data-l="달">주황·빨강</td></tr>
+          <tr><td>눈에 보이는 하늘</td><td data-l="해">파랑</td><td data-l="달">검푸른 회색</td></tr>
+          <tr><td>지평선에서 커 보임</td><td data-l="해">착시</td><td data-l="달">착시, 실제 크기는 둘 다 약 0.5°</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</section>
+
+<section>
+<div class="wrap">
   <h2>같은 원리로 풀리는 세 가지 질문</h2>
   <div class="cards">
     <div class="card">
@@ -144,7 +196,7 @@ footer{padding:28px 0 48px;border-top:1px solid var(--rule);font-size:13px;color
 </div>
 </section>
 
-<div class="wrap"><footer>대기 두께는 Kasten–Young 공기 질량 공식으로, 색은 해수면 레일리 광학 깊이(550nm에서 약 0.097)로 계산한 근사입니다. 실제 하늘은 먼지·수증기·오존 때문에 조금씩 다르게 보입니다.</footer></div>
+<div class="wrap"><footer>대기 두께는 Kasten–Young 공기 질량 공식으로, 색은 해수면 레일리 광학 깊이(550nm에서 약 0.097)로 계산한 근사입니다. 밝기는 대기 밖 햇빛 약 12.8만 lux, 보름달 약 0.32 lux를 기준으로 했습니다(겉보기 등급 차이 약 14등급, 약 40만 배). 실제 하늘은 먼지·수증기·오존 때문에 조금씩 다르게 보입니다.</footer></div>
 
 <script>
 {
@@ -156,27 +208,38 @@ const toRGB=(v,b)=>{const m=Math.max(...v);return 'rgb('+v.map(x=>Math.round(255
 const mix=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t);
 let elev=45;
 
-const sky=$('sky');
-const drawSky=()=>{
-  const W=sky.clientWidth,H=sky.clientHeight;if(!W)return;
-  const am=airmass(elev);
-  const bright=Math.min(1,0.28+elev/22);
+const paint=(svg,e,o)=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const id=svg.id,am=airmass(e);
+  const dayB=Math.min(1,0.28+e/22);
+  const night=o.moon&&!o.longexp;
   const top=L.map(l=>tau(l)*Math.exp(-tau(l)*am*0.45));
   const hor=L.map(l=>tau(l)*Math.exp(-tau(l)*am*1.15)+0.004);
-  const sunC=L.map(l=>Math.exp(-tau(l)*am));
-  const hy=H*0.8;
-  const sx=W*0.66,sy=hy-(elev/90)*(hy-H*0.14);
-  const r=Math.max(14,Math.min(W,H)*0.05);
+  const disc=L.map(l=>Math.exp(-tau(l)*am));
+  const k=o.moon?0.82:1;
+  const cTop=night?'#070b16':toRGB(top,dayB*0.92*k),cHor=night?'#1b2234':toRGB(hor,dayB*1.05*k);
+  const dc=toRGB(disc,night?0.94:1);
+  const hy=H*0.8,sx=W*(o.x||0.66),sy=hy-(e/90)*(hy-H*0.14);
+  const r=Math.max(o.moon?11:14,Math.min(W,H)*0.05);
   const hill=(y,amp,seed,col)=>{let d='M0 '+H+' L0 '+y;for(let x=0;x<=W+40;x+=40){d+=' L'+x+' '+(y-amp*(Math.sin(x/97+seed)*.6+Math.sin(x/41+seed*2)*.4));}return '<path d="'+d+' L'+W+' '+H+' Z" fill="'+col+'"/>';};
-  const g=Math.round(30+60*bright),g2=Math.round(18+40*bright);
-  sky.innerHTML='<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+toRGB(top,bright*0.92)+'"/><stop offset="1" stop-color="'+toRGB(hor,bright*1.05)+'"/></linearGradient>'
-   +'<radialGradient id="glow"><stop offset="0" stop-color="'+toRGB(sunC,1)+'" stop-opacity=".7"/><stop offset="1" stop-color="'+toRGB(sunC,1)+'" stop-opacity="0"/></radialGradient></defs>'
-   +'<rect width="'+W+'" height="'+H+'" fill="url(#sg)"/>'
-   +'<circle cx="'+sx+'" cy="'+sy+'" r="'+r*4+'" fill="url(#glow)"/>'
-   +'<circle cx="'+sx+'" cy="'+sy+'" r="'+r+'" fill="'+toRGB(sunC,1)+'"/>'
-   +hill(hy+4,18,1,'rgb('+(g-8)+','+(g+4)+','+(g+16)+')')
-   +hill(hy+H*0.08,12,4,'rgb('+g2+','+(g2+8)+','+(g2+14)+')');
+  const lb=night?0.12:dayB*k,g=Math.round(30+60*lb),g2=Math.round(18+40*lb);
+  let stars='';
+  if(o.moon){let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;const amt=night?1:0.3;
+    for(let i=0;i<70;i++){const x=rnd()*W,y=rnd()*hy*0.95,a=amt*(0.25+0.75*rnd())*Math.min(1,(hy-y)/(hy*0.35)),rr=0.4+rnd()*1.1;
+      if(Math.hypot(x-sx,y-sy)>r*2.5)stars+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+rr.toFixed(2)+'" fill="#fff" opacity="'+a.toFixed(2)+'"/>';}}
+  const craters=o.moon?'<g fill="#000" opacity=".1"><circle cx="'+(sx-r*.3)+'" cy="'+(sy-r*.2)+'" r="'+r*.28+'"/><circle cx="'+(sx+r*.35)+'" cy="'+(sy+r*.12)+'" r="'+r*.2+'"/><circle cx="'+(sx-r*.05)+'" cy="'+(sy+r*.45)+'" r="'+r*.15+'"/></g>':'';
+  svg.innerHTML='<defs><linearGradient id="'+id+'sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+cTop+'"/><stop offset="1" stop-color="'+cHor+'"/></linearGradient>'
+   +'<radialGradient id="'+id+'gl"><stop offset="0" stop-color="'+dc+'" stop-opacity="'+(o.moon?.45:.7)+'"/><stop offset="1" stop-color="'+dc+'" stop-opacity="0"/></radialGradient></defs>'
+   +'<rect width="'+W+'" height="'+H+'" fill="url(#'+id+'sg)"/>'+stars
+   +'<circle cx="'+sx+'" cy="'+sy+'" r="'+r*(o.moon?2.4:4)+'" fill="url(#'+id+'gl)"/>'
+   +'<circle cx="'+sx+'" cy="'+sy+'" r="'+r+'" fill="'+dc+'"/>'+craters
+   +hill(hy+4,Math.min(18,H*0.05),1,'rgb('+(g-8)+','+(g+4)+','+(g+16)+')')
+   +hill(hy+H*0.08,Math.min(12,H*0.035),4,'rgb('+g2+','+(g2+8)+','+(g2+14)+')');
 };
+const sky=$('sky'),mS=$('miniSun'),mM=$('miniMoon');
+const drawSky=()=>paint(sky,elev,{});
+const drawMinis=()=>{paint(mS,elev,{x:0.5});paint(mM,elev,{moon:true,longexp:$('longexp').checked,x:0.5});};
+const fmtLux=x=>x<1e-4?'거의 0 lux':'약 '+(x>=1e4?(x/1e4).toFixed(1)+'만':x>=10?Math.round(x).toLocaleString('ko-KR'):String(+x.toPrecision(2)))+' lux';
 
 const pathS=$('path');
 const drawPath=()=>{
@@ -209,19 +272,26 @@ const mx=Math.pow(700/400,4);
 $('bars').innerHTML=bars.map(([l,n,c])=>{const v=Math.pow(700/l,4);return '<div class="bar"><span>'+n+' <small>'+l+'</small></span><i style="width:'+(v/mx*100).toFixed(1)+'%;background:'+c+'"></i><span>×'+v.toFixed(1)+'</span></div>';}).join('');
 
 const update=()=>{
-  $('elevOut').textContent=elev.toFixed(elev%1?1:0)+'°';
+  const deg=elev.toFixed(elev%1?1:0)+'°';
+  $('elevOut').textContent=deg;$('elevOut2').textContent=deg;
+  $('elev').value=elev;$('elev2').value=elev;
   const am=airmass(elev);
+  const direct=Math.sin(elev*Math.PI/180)*Math.exp(-tau(550)*am);
+  $('luxSun').textContent=fmtLux(128000*direct);
+  $('luxMoon').textContent=fmtLux(0.32*direct);
   $('am').textContent=am.toFixed(1)+'배';
   const pct=x=>{const p=x*100;return (p<1?p.toFixed(1):Math.round(p))+'%';};
   $('tb').textContent=pct(Math.exp(-tau(465)*am));
   $('tr').textContent=pct(Math.exp(-tau(610)*am));
-  drawSky();drawPath();
+  drawSky();drawPath();drawMinis();
 };
 
 const input=$('elev');
 let anim=null;
 const stop=()=>{if(anim){cancelAnimationFrame(anim);anim=null;$('play').textContent='해 지는 모습 재생';}};
 input.addEventListener('input',()=>{stop();elev=+input.value;update();});
+$('elev2').addEventListener('input',e=>{stop();elev=+e.target.value;update();});
+$('longexp').addEventListener('change',drawMinis);
 document.querySelectorAll('[data-e]').forEach(b=>b.addEventListener('click',()=>{stop();elev=+b.dataset.e;input.value=elev;update();}));
 $('play').addEventListener('click',()=>{
   if(anim){stop();return;}
@@ -233,6 +303,7 @@ $('play').addEventListener('click',()=>{
 
 const ro1=new ResizeObserver(drawSky);ro1.observe(sky);
 const ro2=new ResizeObserver(drawPath);ro2.observe(pathS);
+const ro3=new ResizeObserver(drawMinis);ro3.observe(mS);ro3.observe(mM);
 const mq=window.matchMedia('(prefers-color-scheme: dark)');
 if(mq.addEventListener)mq.addEventListener('change',drawPath);
 update();
